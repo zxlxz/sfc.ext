@@ -162,7 +162,7 @@ void MemLocation::fmt(fmt::Formatter& f) const {
     }
   }();
 
-  f.write_fmt("{}:{}", kind_str, device);
+  f.write_fmt({"{}:{}", kind_str, device});
 }
 
 auto MemLocation::allocator() const -> math::Allocator& {

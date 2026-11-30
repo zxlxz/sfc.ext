@@ -8,10 +8,7 @@
 namespace sfc::math {
 
 template <class T, u32 N>
-class [[nodiscard]] NdArray;
-
-template <class T, u32 N>
-class NdArray {
+class [[nodiscard]] NdArray {
   using A = Allocator;
   using Buf = RawBuf<T>;
   using Inn = NdSlice<T, N>;
@@ -114,6 +111,10 @@ class NdArray {
   }
 
  public:
+  void fmt(auto& f) const {
+    _inn.fmt(f);
+  }
+
   auto read_from(auto& r) -> io::Result<> {
     auto bytes = io::cast_bytes_mut(_buf.as_mut_slice());
     return r.read_exact(bytes);
@@ -124,6 +125,12 @@ class NdArray {
     return w.write_all(bytes);
   }
 };
+
+template <class T, u32 N>
+auto save(Str path, const NdArray<T, N>& array) -> io::Result<>;
+
+template <class T, u32 N>
+auto load(Str path) -> io::Result<NdArray<T, N>>;
 
 template <class T, u32 N>
 auto empty(const u32 (&shape)[N]) -> NdArray<T, N> {

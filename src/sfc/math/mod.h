@@ -1,6 +1,6 @@
 #pragma once
 
-#include <sfc/core/ops.h>
+#include <sfc/core.h>
 
 #ifdef __CUDACC__
 #define __hd __host__ __device__

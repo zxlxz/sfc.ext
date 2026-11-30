@@ -13,6 +13,8 @@ Diagnostics:
       - bugprone-easily-swappable-parameters
       - bugprone-macro-parentheses
       - bugprone-reserved-identifier
+      - bugprone-implicit-*
+
     FastCheckFilter: Strict
 
 Completion:

@@ -49,11 +49,7 @@ struct c32 {
 
  public:
   void fmt(auto& f) const {
-    auto spec = f.spec();
-    spec._sign = '+';
-    f.write_val(real);
-    f.write_val(imag);
-    f.write_char('i');
+    f.write_fmt({"{}+{}i", real, imag});
   }
 };
 
