@@ -8,7 +8,7 @@ namespace sfc::math {
 namespace {
 
 template <class T>
-static auto npy_type() -> char {
+auto npy_type() -> char {
   if constexpr (trait::sint_<T>) return 'i';
   if constexpr (trait::uint_<T>) return 'u';
   if constexpr (trait::flt_<T>) return 'f';
@@ -17,7 +17,7 @@ static auto npy_type() -> char {
 }  // namespace
 
 struct NpyHead {
-  static constexpr u8 kMaxDim = 16;
+  static constexpr u8 kMaxDim = 8;
   char _type = 0;
   u8 _size = 0;
   u8 _ndim = 0;
@@ -35,26 +35,60 @@ struct NpyHead {
   }
 
  public:
-  void fmt(auto& f) const {
-    f.write_str("{");
-    f.write_fmt("'descr': '<{}{}', ", _type, u32(_size));
-    f.write_str("'fortran_order': False, ");
-    f.write_str("'shape': (");
-    for (auto s : Slice{_shape, _ndim}) {
-      f.write_val(s);
-    }
-    f.write_str(")}");
-  }
+  auto dict_str() const -> String {
+    const auto pad_str = Str{"                                                               \n"};
 
-  void write_binary(auto& file) const {
+    auto descr = fmt::XFmt{[&](auto& f) { f.write_fmt({"<{}{}>", _type, u32(_size)}); }};
+    auto shape = fmt::XFmt{[&](auto& f) {
+      f.write_str("(");
+      for (auto n : Slice{_shape, _ndim}) {
+        f.write_fmt({"{},", n});
+      }
+      f.write_str(")");
+    }};
 
+    auto s = string::format("{'descr': '{}', 'fortran_order': False, 'shape': {}}", descr, shape);
+
+    const auto n = s.len();
+    s.push_str(pad_str[{n & 63, 64}]);
+
+    return s;
   }
 };
 
-template <class T, u32 N>
-auto save(Str path, const NdArray<T, N>& array) -> io::Result<>;
+template <class T>
+auto save_npy(Str path, Slice<const u32> shape, Slice<const T> data) -> io::Result<> {
+  auto file = _TRY(fs::File::create(path));
 
-template <class T, u32 N>
-auto load(Str path) -> io::Result<NdArray<T, N>>;
+  // magic, version
+  const u8 magic_ver[8] = {0x93, 'N', 'U', 'M', 'P', 'Y', 1, 0};
+  _TRY(file.write_all(magic_ver));
+
+  // header dict
+  const auto head = NpyHead::with_shape<T>(shape);
+  const auto head_str = head.dict_str();
+  const auto head_len = static_cast<u16>(head_str.len());
+  _TRY(file.write_all(io::bytes_of(head_len)));
+  _TRY(file.write_str(head_str));
+
+  // data
+  const auto data_bytes = io::cast_bytes(data);
+  _TRY(file.write_all(data_bytes));
+
+  return Ok{};
+}
+
+template auto save_npy(Str, Slice<const u32> shape, Slice<const i8>) -> io::Result<>;
+template auto save_npy(Str, Slice<const u32> shape, Slice<const i16>) -> io::Result<>;
+template auto save_npy(Str, Slice<const u32> shape, Slice<const i32>) -> io::Result<>;
+template auto save_npy(Str, Slice<const u32> shape, Slice<const i64>) -> io::Result<>;
+
+template auto save_npy(Str, Slice<const u32> shape, Slice<const u8>) -> io::Result<>;
+template auto save_npy(Str, Slice<const u32> shape, Slice<const u16>) -> io::Result<>;
+template auto save_npy(Str, Slice<const u32> shape, Slice<const u32>) -> io::Result<>;
+template auto save_npy(Str, Slice<const u32> shape, Slice<const u64>) -> io::Result<>;
+
+template auto save_npy(Str, Slice<const u32> shape, Slice<const f32>) -> io::Result<>;
+template auto save_npy(Str, Slice<const u32> shape, Slice<const f64>) -> io::Result<>;
 
 }  // namespace sfc::math

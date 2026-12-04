@@ -52,8 +52,8 @@ class [[nodiscard]] NdArray {
     return _buf.as_mut_slice();
   }
 
-  auto shape(u32 ndim) const -> u32 {
-    return ndim < N ? _inn._shape[ndim] : 0;
+  auto shape() const -> const u32 (&)[N] {
+    return _inn._shape;
   }
 
  public:
@@ -126,11 +126,13 @@ class [[nodiscard]] NdArray {
   }
 };
 
-template <class T, u32 N>
-auto save(Str path, const NdArray<T, N>& array) -> io::Result<>;
+template <class T>
+auto save_npy(Str path, Slice<const u32> shape, Slice<const T> buf) -> io::Result<>;
 
 template <class T, u32 N>
-auto load(Str path) -> io::Result<NdArray<T, N>>;
+auto save(Str path, const NdArray<T, N>& array) -> io::Result<> {
+  return save_npy(path, array.shape(), array.as_slice());
+}
 
 template <class T, u32 N>
 auto empty(const u32 (&shape)[N]) -> NdArray<T, N> {
