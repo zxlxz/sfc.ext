@@ -49,7 +49,9 @@ struct c32 {
 
  public:
   void fmt(auto& f) const {
-    f.write_fmt({"{}+{}i", real, imag});
+    const auto real_spec = f._spec | ops::tap([](auto& x) { x._width = 0; });
+    const auto imag_spec = real_spec | ops::tap([](auto& x) { x._sign = '+'; });
+    f.write_fmt({"{}{}i", real_spec % real, imag_spec % imag});
   }
 };
 

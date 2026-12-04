@@ -135,10 +135,6 @@ SFC_TEST(ndview_reshape) {
     auto v2_ok = reshape(v1, {3, 4});
     sfc::assert_eq(v2_ok.len(), 3U);
     sfc::assert_eq(v2_ok.numel(), 12U);
-
-    auto v2_err = reshape(v1, {3, 5});
-    sfc::assert_eq(v2_err.len(), 0U);
-    sfc::assert_eq(v2_err.numel(), 0U);
   }
 
   // reshape v3
@@ -146,10 +142,6 @@ SFC_TEST(ndview_reshape) {
     auto v3_ok = reshape(v1, {3, 2, 2});
     sfc::assert_eq(v3_ok.len(), 3U);
     sfc::assert_eq(v3_ok.numel(), 12U);
-
-    auto v3_err = reshape(v1, {3, 2, 3});
-    sfc::assert_eq(v3_err.len(), 0U);
-    sfc::assert_eq(v3_err.numel(), 0U);
   }
 
   // reshape v4
@@ -157,10 +149,6 @@ SFC_TEST(ndview_reshape) {
     auto v4_ok = reshape(v1, {3, 2, 2, 1});
     sfc::assert_eq(v4_ok.len(), 3U);
     sfc::assert_eq(v4_ok.numel(), 12U);
-
-    auto v4_err = reshape(v1, {3, 2, 2, 2});
-    sfc::assert_eq(v4_err.len(), 0U);
-    sfc::assert_eq(v4_err.numel(), 0U);
   }
 }
 

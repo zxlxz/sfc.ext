@@ -85,12 +85,13 @@ struct NdSlice<T, 1> {
 
  public:
   void fmt(auto& f) const {
-    const auto spec = f.spec();
-    f.set_spec(spec | ops::tap([](auto& x) { x._alt = 0; }));
+    const auto old_spec = f._spec;
+    const auto new_spec = old_spec | ops::tap([](auto& x) { x._alt = 0; });
+    f._spec = new_spec;
     auto imp = f.debug_list();
     this->for_each([&](const T& val, u32) { imp.entry(val); });
     imp.finish();
-    f.set_spec(spec);
+    f._spec = old_spec;
   }
 
   void fill_with(auto&& f) {
